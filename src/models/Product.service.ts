@@ -14,7 +14,7 @@ import { TokenMember } from "../libs/types/member";
 import { ProductStatus } from "../libs/enums/product.enum";
 import { ViewGroup } from "../libs/enums/view.enum";
 import { LikeGroup } from "../libs/enums/like.enum";
-import { LikeResult } from "../libs/types/like";
+import { FavouriteInquiry, LikeResult } from "../libs/types/like";
 import ViewService from "./View.service";
 import LikeService from "./Like.service";
 import { escapeRegex } from "../libs/utils/mongo";
@@ -115,6 +115,18 @@ class ProductService {
       .exec();
 
     return { productLikes: updated?.productLikes ?? 0, meLiked: change === 1 };
+  }
+
+  // Sevimlilar: oxirgi like bosilgani birinchi, sotuvdan olingan taomlar ko'rinmaydi
+  public async getFavourites(
+    member: TokenMember,
+    inquiry: FavouriteInquiry,
+  ): Promise<ProductList> {
+    return this.likeService.getLikedProducts(shapeIntoMongooseObjectId(member._id), inquiry);
+  }
+
+  public async getFavouriteIds(member: TokenMember): Promise<string[]> {
+    return this.likeService.getLikedProductIds(shapeIntoMongooseObjectId(member._id));
   }
 
   /** SSR **/

@@ -28,6 +28,13 @@ router.get("/member/points", memberController.verifyAuth, memberController.getPo
 
 /** Product **/
 router.get("/product/all", productController.getProducts);
+// "/product/:id" dan oldin turishi shart, aks holda "favourites" id deb o'qiladi
+router.get("/product/favourites", memberController.verifyAuth, productController.getFavourites);
+router.get(
+  "/product/favourites/ids",
+  memberController.verifyAuth,
+  productController.getFavouriteIds,
+);
 router.get("/product/:id", memberController.retrieveAuth, productController.getProduct);
 router.post("/product/:id/like", memberController.verifyAuth, productController.likeProduct);
 

@@ -16,6 +16,12 @@ export interface LikeInput {
   likeRefId: ObjectId;
 }
 
+/** Sevimli taomlar sahifasi so'rovi */
+export interface FavouriteInquiry {
+  page: number;
+  limit: number;
+}
+
 export interface LikeResult {
   productLikes: number;
   meLiked: boolean;

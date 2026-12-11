@@ -1,5 +1,9 @@
 import LikeModel from "../schema/Like.model";
-import { LikeInput } from "../libs/types/like";
+import { ObjectId } from "mongoose";
+import { FavouriteInquiry, LikeInput } from "../libs/types/like";
+import { ProductList } from "../libs/types/product";
+import { LikeGroup } from "../libs/enums/like.enum";
+import { ProductStatus } from "../libs/enums/product.enum";
 import { isDuplicateKeyError } from "../libs/utils/mongo";
 
 class LikeService {
@@ -31,6 +35,46 @@ class LikeService {
         .exec();
       return -1;
     }
+  }
+
+  // A'zo like bosgan mahsulotlar id'lari
+  public async getLikedProductIds(memberId: ObjectId): Promise<string[]> {
+    const ids = await this.likeModel
+      .distinct("likeRefId", { memberId, likeGroup: LikeGroup.PRODUCT })
+      .exec();
+    return ids.map(String);
+  }
+
+  // likes -> products ($lookup): faqat sotuvdagilari, yangi like birinchi
+  public async getLikedProducts(
+    memberId: ObjectId,
+    inquiry: FavouriteInquiry,
+  ): Promise<ProductList> {
+    const [result] = await this.likeModel
+      .aggregate([
+        { $match: { memberId, likeGroup: LikeGroup.PRODUCT } },
+        { $sort: { createdAt: -1, _id: -1 } },
+        {
+          $lookup: {
+            from: "products",
+            localField: "likeRefId",
+            foreignField: "_id",
+            as: "product",
+          },
+        },
+        { $unwind: "$product" },
+        { $replaceRoot: { newRoot: "$product" } },
+        { $match: { productStatus: ProductStatus.PROCESS } },
+        {
+          $facet: {
+            list: [{ $skip: (inquiry.page - 1) * inquiry.limit }, { $limit: inquiry.limit }],
+            total: [{ $count: "count" }],
+          },
+        },
+      ])
+      .exec();
+
+    return { list: result?.list ?? [], total: result?.total?.[0]?.count ?? 0 };
   }
 }
 

@@ -209,6 +209,7 @@ Socket.IO 연결 시 관리자는 세션 쿠키, 고객은 JWT 쿠키로 인증�
 | GET | `/product/all?order&page&limit&productCollection&search` | – | 메뉴 목록 (정렬·필터·검색·페이지) |
 | GET | `/product/:id` | 선택 | 메뉴 상세 (로그인 시 조회수 1회만 증가, `meLiked`) |
 | POST | `/product/:id/like` | JWT | 좋아요 토글 |
+| GET | `/product/favourites?page&limit` · `/product/favourites/ids` | JWT | 좋아요한 메뉴 목록 (최신순) · id 목록 |
 | POST | `/order/create` · `/order/cancel` | JWT | 주문 생성 (서버 금액 계산) · 결제 전 취소 |
 | GET | `/order/all?orderStatus` | JWT | 내 주문 |
 | POST | `/payment/confirm` | JWT | 토스 결제 승인 (금액 검증·멱등성) |

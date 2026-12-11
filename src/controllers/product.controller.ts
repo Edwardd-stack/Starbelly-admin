@@ -63,6 +63,32 @@ productController.likeProduct = async (req: ExtendedRequest, res: Response) => {
   }
 };
 
+// get Favourites (a'zo like bosgan taomlar)
+productController.getFavourites = async (req: ExtendedRequest, res: Response) => {
+  try {
+    const { page, limit } = req.query;
+    const result = await productService.getFavourites(req.member, {
+      page: Math.max(Math.floor(Number(page)) || 1, 1),
+      limit: Math.min(Math.max(Math.floor(Number(limit)) || 8, 1), 50),
+    });
+    res.status(HttpCode.OK).json(result);
+  } catch (err) {
+    console.log("Error, getFavourites:", err);
+    sendError(res, err);
+  }
+};
+
+// get FavouriteIds (kartalarda yurakchani qizil ko'rsatish uchun)
+productController.getFavouriteIds = async (req: ExtendedRequest, res: Response) => {
+  try {
+    const result = await productService.getFavouriteIds(req.member);
+    res.status(HttpCode.OK).json(result);
+  } catch (err) {
+    console.log("Error, getFavouriteIds:", err);
+    sendError(res, err);
+  }
+};
+
 /** SSR **/
 
 // get AllProducts
