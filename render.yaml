@@ -19,5 +19,7 @@ services:
         generateValue: true
       - key: CLIENT_URL
         sync: false # masalan: https://starbelly.vercel.app
+      - key: DEMO_RESET
+        value: "true" # restore the demo snapshot every day at 05:00 KST
       - key: TOSS_SECRET_KEY
         value: test_gsk_docs_OaPz8L5KdmQXkzRz3y47BMw6

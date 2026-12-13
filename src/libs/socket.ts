@@ -41,7 +41,8 @@ const joinRooms = (socket: Socket) => {
   };
 
   const admin = request.session?.member;
-  if (admin?.memberType === MemberType.ADMIN) socket.join(ROOM.ADMIN);
+  if (admin?.memberType === MemberType.ADMIN || admin?.memberType === MemberType.DEMO_ADMIN)
+    socket.join(ROOM.ADMIN); // demo admin only receives events, it has no write actions
 
   const token = readCookie(request.headers.cookie, "accessToken");
   if (token) {

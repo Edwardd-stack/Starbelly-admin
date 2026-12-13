@@ -8,7 +8,10 @@
     "start": "node dist/server.js",
     "start:dev": "nodemon --exec ts-node src/server.ts",
     "test": "jest",
-    "seed": "ts-node src/seed/menu.seed.ts"
+    "seed": "ts-node src/seed/menu.seed.ts",
+    "seed:demo-admin": "ts-node src/seed/demo-admin.seed.ts",
+    "demo:snapshot": "ts-node src/seed/demo-snapshot.ts",
+    "admin:password": "ts-node src/seed/admin-password.ts"
   },
   "author": "Sardorbek",
   "license": "ISC",

@@ -170,6 +170,21 @@ adminController.verifyAdmin = (
     return next();
   }
 
+  // Demo admin: every page can be viewed, every change is refused on the server
+  if (sessionMember?.memberType === MemberType.DEMO_ADMIN) {
+    if (req.method === "GET") {
+      req.member = sessionMember;
+      return next();
+    }
+    if (req.is("json") || req.xhr)
+      return res
+        .status(HttpCode.FORBIDDEN)
+        .json({ code: HttpCode.FORBIDDEN, message: Message.DEMO_READ_ONLY, demo: true });
+    return res
+      .status(HttpCode.FORBIDDEN)
+      .send(`<script> alert("${Message.DEMO_READ_ONLY}"); window.history.back(); </script>`);
+  }
+
   const message = Message.NOT_AUTHENTICATED;
   return res.send(
     `<script> alert("${message}"); window.location.replace('/admin/login'); </script>`,

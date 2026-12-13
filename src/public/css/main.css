@@ -9,3 +9,13 @@ body {
 .nav-link {
   font-weight: 600;
 }
+
+/* Demo admin banner (read-only portfolio account) */
+.demo-banner {
+  background: #fff4e5;
+  border-bottom: 1px solid #f97316;
+  color: #7c2d12;
+  font-size: 14px;
+  padding: 8px 16px;
+  text-align: center;
+}

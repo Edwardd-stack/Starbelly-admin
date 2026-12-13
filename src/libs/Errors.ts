@@ -34,6 +34,7 @@ export enum Message {
   BLOCKED_USER = "You have been blocked, contact the admin!",
   WRONG_PASSWORD = "Wrong password, please try again!",
   NOT_AUTHENTICATED = "You are not authenticated, Please login first!",
+  DEMO_READ_ONLY = "Demo account is read-only — changes are not saved.",
   TOKEN_CREATION_FAILED = "Token creation error!",
 }
 
