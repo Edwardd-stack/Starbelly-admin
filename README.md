@@ -9,8 +9,9 @@
 
 **🔗 Live Demo:** [starbelly-web.vercel.app](https://starbelly-web.vercel.app) · **Admin:** [starbelly-api.onrender.com/admin](https://starbelly-api.onrender.com/admin) · **Frontend:** [Starbelly-react-vite](https://github.com/Edwardd-stack/Starbelly-react-vite)
 
-> 🧪 데모 계정: `qa_demo` / `qa12345` · 결제는 토스페이먼츠 **테스트 모드** (실제 결제 없음) · 무료 서버라 첫 접속 시 30~50초 걸릴 수 있습니다.<br/>
-> Demo account `qa_demo` / `qa12345` · Toss Payments **test mode** (no real charge) · the free server may take 30–50 s to wake up.
+> 🧪 **고객 데모:** `qa_demo` / `qa12345` · **관리자 데모 (읽기 전용):** `demo` / `demo1234`<br/>
+> 결제는 토스페이먼츠 **테스트 모드** (실제 결제 없음) · 데모 데이터는 매일 05:00 (KST) 초기화 · 무료 서버라 첫 접속 시 30~50초 걸릴 수 있습니다.<br/>
+> **Customer demo** `qa_demo` / `qa12345` · **Admin demo (read-only)** `demo` / `demo1234` · Toss Payments **test mode** · demo data is reset every day at 05:00 KST · the free server may take 30–50 s to wake up.
 
 ## ⏱️ 30초 요약 · At a glance
 
@@ -19,10 +20,10 @@
 | **무엇을** | 실제 서비스 흐름(주문 → 결제 → 주방 → 완료 → 포인트)을 끝까지 구현한 레스토랑 플랫폼 |
 | **역할** | 1인 개발 — 기획, DB 설계, 백엔드 API, 관리자 페이지, React 프론트엔드, 테스트, 배포 |
 | **차별점** | ① 동시 예약 충돌을 DB 레벨에서 차단 ② 결제 금액 서버 검증 + 멱등성 ③ Socket.IO 실시간 주방 ④ 트랜잭션 기반 포인트 원장 |
-| **품질** | Jest + Supertest 21개 테스트 (동시성 테스트 포함), GitHub Actions CI, Docker |
+| **품질** | Jest + Supertest 24개 테스트 (동시성 · 데모 권한 테스트 포함), GitHub Actions CI, Docker |
 | **화면** | 한국어 / English 지원, 모바일·태블릿 반응형, 카카오맵 |
 
-**In English:** a solo-built restaurant platform that implements the whole real-world flow (order → payment → kitchen → done → points). Highlights: double booking blocked at the database level with a partial unique index, server-side payment amount check with an idempotency key, a Socket.IO real-time kitchen, and a transaction-based point ledger. Quality: 21 Jest + Supertest tests (including a concurrency test), GitHub Actions CI and Docker.
+**In English:** a solo-built restaurant platform that implements the whole real-world flow (order → payment → kitchen → done → points). Highlights: double booking blocked at the database level with a partial unique index, server-side payment amount check with an idempotency key, a Socket.IO real-time kitchen, and a transaction-based point ledger. A read-only demo admin lets reviewers open every admin screen. Quality: 24 Jest + Supertest tests (including concurrency and demo-permission tests), GitHub Actions CI and Docker.
 
 ---
 
@@ -49,6 +50,7 @@
 | 🪙 포인트 | 주문 완료 시 1,000원당 1포인트. **원장(PointHistory) + 트랜잭션**으로 중복 적립 방지 |
 | 📊 관리자 분석 | 일별 매출, 인기 메뉴 TOP5, 시간대별 주문량 (Aggregation Pipeline, KST 기준) |
 | 🔐 보안 | Mass Assignment 차단(Whitelist), `runValidators`, bcrypt, httpOnly·SameSite 쿠키 |
+| 👀 데모 관리자 | `DEMO_ADMIN` 역할 — 모든 관리자 화면 조회 가능, **모든 변경 요청은 서버가 403으로 거부** · 데모 데이터는 매일 스냅샷으로 복원 |
 
 ---
 
@@ -105,6 +107,9 @@ MongoDB 10개 컬렉션 · 점선은 `ref` 없이 저장되는 논리적 참조(
 
 **5. 실시간은 Polling 대신 WebSocket**
 Socket.IO 연결 시 관리자는 세션 쿠키, 고객은 JWT 쿠키로 인증하고 각자의 Room(`admin`, `member:{id}`)에만 이벤트를 받습니다. 소켓은 "신호"만 전달하고, 실제 상태는 항상 DB와 REST API가 기준입니다.
+
+**6. 공개 데모는 읽기 전용 + 매일 복원**
+채용 담당자가 관리자 화면을 직접 볼 수 있도록 `DEMO_ADMIN` 역할을 추가했습니다. 권한 검사는 화면이 아닌 **서버 미들웨어**에서 합니다: GET은 통과하고 그 외 요청은 403으로 거부합니다. 방문자가 고객 데모로 만든 주문 · 예약 · 포인트는 매일 05:00 (KST)에 저장해 둔 스냅샷으로 **하나의 트랜잭션**에서 복원되므로 실패해도 데이터가 반쯤 지워지지 않습니다 (`libs/utils/demoReset.ts`).
 
 ---
 
@@ -165,8 +170,11 @@ cp .env.example .env        # MONGO_URL 등 입력 (트랜잭션 사용 → Atla
 npm install
 npm run start:dev           # http://localhost:3007/admin
 
-# 3) 데모 메뉴 데이터
+# 3) 데모 메뉴 데이터 · 데모 관리자
 npm run seed
+npm run seed:demo-admin      # 읽기 전용 관리자 demo / demo1234
+npm run demo:snapshot       # 현재 데이터를 매일 복원할 기준으로 저장 (DEMO_RESET=true 일 때 사용)
+npm run admin:password      # 관리자 비밀번호 변경
 
 # 4) 테스트 (메모리 MongoDB Replica Set, 실제 DB 사용 안 함)
 npm test
