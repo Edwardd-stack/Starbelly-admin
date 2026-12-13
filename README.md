@@ -1,25 +1,32 @@
 # 🍽️ Starbelly — 레스토랑 주문·결제·예약 플랫폼
 
+**Restaurant ordering, payment & reservation platform — backend API + admin panel**
+
 > 부산 센텀시티의 가상 레스토랑 **Starbelly**를 위한 풀스택 서비스입니다.
 > 고객은 메뉴를 주문하고 **토스페이먼츠로 결제**하며 **테이블을 예약**하고, 매장은 **실시간 주방 화면**과 **매출 분석**으로 운영합니다.
+>
+> A full-stack service for **Starbelly**, a fictional restaurant in Centum City, Busan. Customers order from the menu, **pay with Toss Payments** and **book a table**; the restaurant runs on a **real-time kitchen screen** and **sales analytics**.
 
 **🔗 Live Demo:** [starbelly-web.vercel.app](https://starbelly-web.vercel.app) · **Admin:** [starbelly-api.onrender.com/admin](https://starbelly-api.onrender.com/admin) · **Frontend:** [Starbelly-react-vite](https://github.com/Edwardd-stack/Starbelly-react-vite)
 
-> 🧪 데모 계정: `qa_demo` / `qa12345` · 결제는 토스페이먼츠 **테스트 모드** (실제 결제 없음) · 무료 서버라 첫 접속 시 30~50초 걸릴 수 있습니다.
+> 🧪 데모 계정: `qa_demo` / `qa12345` · 결제는 토스페이먼츠 **테스트 모드** (실제 결제 없음) · 무료 서버라 첫 접속 시 30~50초 걸릴 수 있습니다.<br/>
+> Demo account `qa_demo` / `qa12345` · Toss Payments **test mode** (no real charge) · the free server may take 30–50 s to wake up.
 
-## ⏱️ 30초 요약 (HR / 채용 담당자용)
+## ⏱️ 30초 요약 · At a glance
 
 | | |
 | --- | --- |
 | **무엇을** | 실제 서비스 흐름(주문 → 결제 → 주방 → 완료 → 포인트)을 끝까지 구현한 레스토랑 플랫폼 |
 | **역할** | 1인 개발 — 기획, DB 설계, 백엔드 API, 관리자 페이지, React 프론트엔드, 테스트, 배포 |
 | **차별점** | ① 동시 예약 충돌을 DB 레벨에서 차단 ② 결제 금액 서버 검증 + 멱등성 ③ Socket.IO 실시간 주방 ④ 트랜잭션 기반 포인트 원장 |
-| **품질** | Jest + Supertest 13개 테스트 (동시성 테스트 포함), GitHub Actions CI, Docker |
+| **품질** | Jest + Supertest 21개 테스트 (동시성 테스트 포함), GitHub Actions CI, Docker |
 | **화면** | 한국어 / English 지원, 모바일·태블릿 반응형, 카카오맵 |
+
+**In English:** a solo-built restaurant platform that implements the whole real-world flow (order → payment → kitchen → done → points). Highlights: double booking blocked at the database level with a partial unique index, server-side payment amount check with an idempotency key, a Socket.IO real-time kitchen, and a transaction-based point ledger. Quality: 21 Jest + Supertest tests (including a concurrency test), GitHub Actions CI and Docker.
 
 ---
 
-## 🧰 기술 스택
+## 🧰 기술 스택 · Tech stack
 
 | | |
 | --- | --- |
@@ -31,7 +38,7 @@
 
 ---
 
-## ✨ 핵심 기능
+## ✨ 핵심 기능 · Features
 
 | 기능 | 설명 |
 | --- | --- |
@@ -45,7 +52,7 @@
 
 ---
 
-## 🏗️ 아키텍처
+## 🏗️ 아키텍처 · Architecture
 
 ```mermaid
 flowchart LR
@@ -73,91 +80,16 @@ SPA API와 관리자 페이지가 같은 service를 재사용합니다.
 
 ---
 
-## 🗂️ ERD
+## 🗂️ ER 다이어그램 · Data model
 
-<details>
-<summary>ERD 펼치기</summary>
+<p align="center"><img src="docs/erd.png" alt="Starbelly ER diagram" width="100%" /></p>
 
-```mermaid
-erDiagram
-  MEMBER ||--o{ ORDER : places
-  MEMBER ||--o{ RESERVATION : books
-  MEMBER ||--o{ POINT_HISTORY : earns
-  MEMBER ||--o{ LIKE : gives
-  MEMBER ||--o{ VIEW : views
-  ORDER ||--|{ ORDER_ITEM : contains
-  ORDER ||--o| PAYMENT : "paid by"
-  PRODUCT ||--o{ ORDER_ITEM : "ordered as"
-  PRODUCT ||--o{ LIKE : receives
-  TABLE ||--o{ RESERVATION : "reserved for"
-
-  MEMBER {
-    ObjectId _id
-    string memberNick UK
-    string memberPhone UK
-    string memberType "USER|ADMIN"
-    number memberPoints
-  }
-  PRODUCT {
-    ObjectId _id
-    string productName
-    number productPrice
-    string productCollection
-    number productLikes
-    number productViews
-  }
-  ORDER {
-    ObjectId _id
-    ObjectId memberId
-    number orderTotal
-    number orderDelivery
-    string orderStatus "PAUSE|PROCESS|FINISH|DELETE"
-  }
-  ORDER_ITEM {
-    ObjectId orderId
-    ObjectId productId
-    number itemQuantity
-    number itemPrice "주문 시점 가격"
-  }
-  PAYMENT {
-    ObjectId orderId UK
-    string paymentKey UK
-    number paymentAmount
-    string paymentStatus
-  }
-  POINT_HISTORY {
-    ObjectId memberId
-    number pointAmount
-    string pointReason
-    ObjectId refId
-    number balanceAfter
-  }
-  TABLE {
-    number tableNumber UK
-    number tableSeats
-  }
-  RESERVATION {
-    ObjectId tableId
-    string reservationDate
-    string timeSlot
-    number guestCount
-    boolean reservationActive
-  }
-  LIKE {
-    ObjectId memberId
-    ObjectId likeRefId "unique(memberId, likeRefId)"
-  }
-  VIEW {
-    ObjectId memberId
-    ObjectId viewRefId "unique(memberId, viewRefId)"
-  }
-```
-
-</details>
+MongoDB 10개 컬렉션 · 점선은 `ref` 없이 저장되는 논리적 참조(`likeRefId` · `viewRefId` · `refId`)입니다.<br/>
+10 MongoDB collections · dashed lines are logical references stored without a Mongoose `ref`.
 
 ---
 
-## 💡 기술적 의사결정
+## 💡 기술적 의사결정 · Engineering decisions
 
 **1. 주문 금액은 서버에서만 계산**
 클라이언트는 `productId`와 수량만 보냅니다. 서버가 판매 중인 메뉴의 가격을 조회해 합계·배달비를 계산하고, `OrderItem.itemPrice`에 주문 시점 가격을 저장합니다. 이후 메뉴 가격이 바뀌어도 과거 주문 금액은 변하지 않습니다.
@@ -176,7 +108,7 @@ Socket.IO 연결 시 관리자는 세션 쿠키, 고객은 JWT 쿠키로 인증�
 
 ---
 
-## 🔥 트러블슈팅
+## 🔥 트러블슈팅 · Troubleshooting
 
 ### 1) 동시 예약 시 같은 테이블이 두 번 예약되는 문제
 - **문제:** "조회 후 저장(check-then-insert)" 방식은 두 요청이 동시에 들어오면 둘 다 빈 자리로 판단해 둘 다 저장됩니다 (Race Condition).
@@ -223,7 +155,7 @@ Socket.IO 연결 시 관리자는 세션 쿠키, 고객은 JWT 쿠키로 인증�
 
 ---
 
-## 🚀 실행 방법
+## 🚀 실행 방법 · Run locally
 
 ```bash
 # 1) 환경 변수
@@ -243,7 +175,7 @@ npm test
 docker compose up --build
 ```
 
-## 📁 폴더 구조
+## 📁 폴더 구조 · Structure
 
 ```
 src/
@@ -262,3 +194,11 @@ src/
 └── seed/                   # 데모 메뉴
 tests/                      # Jest + Supertest
 ```
+
+---
+
+<div align="center">
+
+Made by **[Edwardd-stack](https://github.com/Edwardd-stack)** · 2025–2026
+
+</div>
